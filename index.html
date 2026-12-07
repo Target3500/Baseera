@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بَصِيرَة | الفقه الميسّر التفاعلي</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خطوط عربية حديثة وتراثية -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Tajawal', 'sans-serif'],
+                        calligraphy: ['Aref Ruqaa', 'serif'],
+                    },
+                    colors: {
+                        cream: '#FAF8F3',
+                        tealDark: '#1E464A',
+                        tealMuted: '#4A7C7E',
+                        goldAccent: '#C69C53',
+                        emeraldSoft: '#EBF5EE',
+                        roseSoft: '#FDF0EE',
+                        amberSoft: '#FEF7EC'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF8F3;
+            background-image: radial-gradient(#4A7C7E15 1px, transparent 1px), radial-gradient(#C69C5315 1px, #FAF8F3 1px);
+            background-size: 32px 32px;
+            background-position: 0 0, 16px 16px;
+        }
+        
+        .fade-slide-in {
+            animation: fadeSlideIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        
+        @keyframes fadeSlideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .option-card { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .option-card:hover { transform: translateY(-2px); }
+
+        .logo-stroke {
+            stroke-dasharray: 1400;
+            stroke-dashoffset: 1400;
+            animation: drawCalligraphy 2.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .logo-fill {
+            opacity: 0;
+            animation: fillCalligraphy 1.2s ease-out 1.4s forwards;
+        }
+        .logo-ornament {
+            opacity: 0;
+            transform-origin: center;
+            animation: popOrnament 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+        .logo-float { animation: gentleFloat 4.5s ease-in-out infinite 2.5s; }
+
+        @keyframes drawCalligraphy { to { stroke-dashoffset: 0; } }
+        @keyframes fillCalligraphy { to { opacity: 1; } }
+        @keyframes popOrnament {
+            from { opacity: 0; transform: scale(0.4) translateY(6px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col justify-between selection:bg-tealMuted selection:text-white">
+
+    <!-- شريط تنقل علوي -->
+    <nav class="w-full bg-tealDark/95 backdrop-blur-md text-white border-b border-white/10 sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between">
+            <button onclick="showView('home')" class="flex items-center gap-2 font-calligraphy text-2xl text-amber-200 hover:text-white transition-colors cursor-pointer">
+                <span>بَصِيرَة</span>
+            </button>
+            <div class="flex items-center gap-2 sm:gap-4 text-xs sm:text-sm font-semibold">
+                <button onclick="showView('home')" id="nav-home" class="px-3 py-1.5 rounded-xl bg-white/15 text-amber-200 transition-colors cursor-pointer">
+                    الرئيسية
+                </button>
+                <button onclick="openIssue(0)" id="nav-daily" class="px-3 py-1.5 rounded-xl hover:bg-white/10 text-teal-100 transition-colors cursor-pointer flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>مسألة اليوم</span>
+                </button>
+                <button onclick="openAdminModal()" id="nav-admin" class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 border border-amber-300/20 transition-colors cursor-pointer flex items-center gap-1.5">
+                    <span>⚙️</span>
+                    <span class="hidden sm:inline">إدارة المسائل</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ========================================== -->
+    <!-- 1. الواجهة الرئيسية -->
+    <!-- ========================================== -->
+    <div id="home-view" class="flex-grow flex flex-col">
+        <!-- قسم البطل (Hero Section) -->
+        <section class="w-full bg-gradient-to-b from-tealDark via-[#214E53] to-[#26595F] text-white relative overflow-hidden pt-10 pb-16 sm:pt-14 sm:pb-24 px-4">
+            <div class="absolute -top-32 -left-32 w-96 h-96 rounded-full bg-tealMuted opacity-20 pointer-events-none blur-2xl"></div>
+            <div class="absolute -bottom-32 -right-32 w-96 h-96 rounded-full bg-goldAccent opacity-15 pointer-events-none blur-2xl"></div>
+
+            <div class="max-w-4xl mx-auto text-center relative z-10 flex flex-col items-center">
+                <!-- الشعار الكبير المتحرك -->
+                <div id="baseerah-logo-wrapper" onclick="replayLogoAnimation()" title="اضغط لإعادة رسم الشعار" class="cursor-pointer group relative inline-flex flex-col items-center logo-float mb-2">
+                    <svg id="baseerah-svg" class="w-72 sm:w-96 md:w-[440px] h-32 sm:h-40 md:h-44 overflow-visible drop-shadow-xl" viewBox="0 0 420 165" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="goldGradHero" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#FEF08A" />
+                                <stop offset="45%" stop-color="#D4AF37" />
+                                <stop offset="100%" stop-color="#B48536" />
+                            </linearGradient>
+                            <linearGradient id="emeraldGradHero" x1="0%" y1="0%" x2="100%" y2="0%">
+                                <stop offset="0%" stop-color="#86EFAC" />
+                                <stop offset="100%" stop-color="#FDE68A" />
+                            </linearGradient>
+                        </defs>
+                        <path class="logo-stroke" style="animation-duration: 2.6s;" d="M 45 85 Q 20 85 32 60 Q 45 35 90 35 L 330 35 Q 375 35 388 60 Q 400 85 375 85 Q 400 85 388 110 Q 375 135 330 135 L 90 135 Q 45 135 32 110 Q 20 85 45 85 Z" fill="none" stroke="url(#goldGradHero)" stroke-width="1.3" stroke-opacity="0.3" />
+                        <text x="210" y="108" text-anchor="middle" font-family="'Aref Ruqaa', serif" font-size="96" font-weight="700" fill="none" stroke="url(#goldGradHero)" stroke-width="2.2" class="logo-stroke">بَصِيرَة</text>
+                        <text x="210" y="108" text-anchor="middle" font-family="'Aref Ruqaa', serif" font-size="96" font-weight="700" fill="url(#goldGradHero)" class="logo-fill">بَصِيرَة</text>
+                        <path class="logo-ornament" style="animation-delay: 1.6s;" d="M 125 28 Q 145 18 165 28" fill="none" stroke="url(#emeraldGradHero)" stroke-width="2.8" stroke-linecap="round" />
+                        <circle class="logo-ornament" style="animation-delay: 1.8s;" cx="210" cy="22" r="3.5" fill="#FEF08A" />
+                        <path class="logo-ornament" style="animation-delay: 1.7s;" d="M 255 28 Q 275 18 295 28" fill="none" stroke="url(#emeraldGradHero)" stroke-width="2.8" stroke-linecap="round" />
+                        <path class="logo-stroke" style="animation-delay: 0.6s; animation-duration: 2.1s;" d="M 105 130 Q 210 150 315 130" fill="none" stroke="url(#goldGradHero)" stroke-width="3" stroke-linecap="round" />
+                    </svg>
+                    <span class="text-xs text-amber-200/70 group-hover:text-amber-200 transition-colors">اضغط على الشعار لإعادة حركة الرسم ✨</span>
+                </div>
+
+                <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-white/95 max-w-2xl leading-relaxed mt-3 mb-3">
+                    مسائل فقهية عملية من واقع حياتنا اليومية.. بأسلوب تفاعلي مبسّط وموثّق
+                </h1>
+                <p class="text-teal-100/80 text-sm sm:text-base max-w-xl mb-8">
+                    كل يوم مسألة جديدة تجيب على الأسئلة التي تخطر ببالك في الصلاة والطهارة والعبادات، مع بيان الدليل وأقوال أهل العلم.
+                </p>
+
+                <!-- بطاقة مسألة اليوم (تُملأ تلقائيًا من أول عنصر في ISSUES_DATA) -->
+                <div id="hero-daily-card" class="w-full max-w-2xl bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-5 sm:p-7 text-right shadow-2xl hover:bg-white/[0.13] transition-all"></div>
+            </div>
+        </section>
+
+        <!-- قسم أرشيف المسائل والأبواب الفقهية -->
+        <section class="max-w-5xl w-full mx-auto px-4 py-10 sm:py-12 space-y-8">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-stone-200 pb-4">
+                <div>
+                    <h3 class="text-xl sm:text-2xl font-extrabold text-tealDark">أرشيف المسائل التفاعلية</h3>
+                    <p class="text-sm text-slate-500">اختر أي مسألة للتفاعل معها وقراءة التفصيل الفقهي</p>
+                </div>
+                <div id="category-filters" class="flex flex-wrap gap-2 text-xs font-bold"></div>
+            </div>
+
+            <!-- شبكة بطاقات المسائل (تُبنى تلقائيًا من ISSUES_DATA) -->
+            <div id="archive-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. صفحة عرض المسألة التفاعلية -->
+    <!-- ========================================== -->
+    <div id="issue-view" class="hidden flex-grow flex flex-col fade-slide-in">
+        <header class="w-full bg-tealDark text-white shadow-md relative overflow-hidden">
+            <div class="max-w-3xl mx-auto px-4 py-6 sm:py-8 relative z-10">
+                <div class="flex items-center justify-between mb-4">
+                    <button onclick="showView('home')" class="inline-flex items-center gap-2 text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl transition-colors cursor-pointer">
+                        <span>→</span>
+                        <span>العودة للرئيسية</span>
+                    </button>
+                    <span id="issue-badge" class="inline-flex items-center gap-1.5 bg-amber-300/20 text-amber-200 px-3 py-1 rounded-full text-xs font-bold"></span>
+                </div>
+
+                <div class="text-center">
+                    <h1 id="issue-title" class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2"></h1>
+                    <p id="issue-subtitle" class="text-teal-100/90 text-base sm:text-lg max-w-xl mx-auto font-normal"></p>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-3xl w-full mx-auto px-4 py-8 sm:py-10 space-y-8 flex-grow">
+            <!-- البطاقة التفاعلية -->
+            <section class="bg-white rounded-3xl shadow-sm border border-stone-200/80 overflow-hidden">
+                <div class="bg-gradient-to-l from-tealDark to-[#28595E] px-6 py-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-white/15 text-amber-200 flex items-center justify-center font-bold text-lg">؟</span>
+                        <h2 class="text-white font-bold text-lg sm:text-xl">اختبر معرفتك الفقهية</h2>
+                    </div>
+                    <span class="text-xs bg-white/15 text-white px-3 py-1 rounded-full hidden sm:inline-block">اختر إجابة وشوف التفصيل</span>
+                </div>
+
+                <div class="p-6 sm:p-8 space-y-6">
+                    <p id="issue-question" class="text-lg sm:text-xl font-bold text-slate-800 leading-relaxed"></p>
+                    <div id="issue-options" class="space-y-3"></div>
+                    <div id="issue-feedback" class="hidden rounded-2xl p-5 sm:p-6 border fade-slide-in"></div>
+                </div>
+            </section>
+
+            <!-- شريط مشاركة ونسخ المسألة -->
+            <section class="bg-white/80 backdrop-blur-xs rounded-2xl p-4 sm:p-5 border border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="text-center sm:text-right">
+                    <p class="font-bold text-slate-800 text-sm sm:text-base">شارك الفائدة مع غيرك 🤍</p>
+                    <p class="text-xs sm:text-sm text-slate-500">انسخ نص المسألة كاملاً لإرساله في مجموعاتك</p>
+                </div>
+                <button onclick="copyCurrentSummary()" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-tealDark hover:bg-[#163538] text-white font-semibold px-5 py-2.5 rounded-xl transition-colors cursor-pointer text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                    </svg>
+                    <span>نسخ ملخص المسألة</span>
+                </button>
+            </section>
+        </main>
+    </div>
+
+    <!-- تذييل الصفحة -->
+    <footer class="text-center py-6 px-4 text-slate-500 text-xs sm:text-sm border-t border-stone-200/60 bg-white/40">
+        <p>منصة <strong class="text-tealDark font-bold">بَصِيرَة</strong> — الفقه الميسّر التفاعلي • يُنصح دائمًا بمراجعة أهل العلم والمصادر المعتمدة</p>
+    </footer>
+
+    <!-- إشعار منبثق (Toast) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-tealDark text-white px-5 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 z-50">
+        <span>✅</span>
+        <span id="toast-msg">تم النسخ بنجاح!</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- نافذة لوحة تحكم المشرف (إضافة / حذف المسائل) -->
+    <!-- ========================================== -->
+    <div id="admin-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-cream w-full max-w-2xl rounded-3xl shadow-2xl border border-stone-200 overflow-hidden my-8 fade-slide-in">
+            <!-- رأس النافذة -->
+            <div class="bg-tealDark text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-xl">⚙️</span>
+                    <h3 class="font-extrabold text-lg">لوحة إدارة منصة بَصِيرَة</h3>
+                </div>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center cursor-pointer">✕</button>
+            </div>
+
+            <!-- شاشة تسجيل الدخول للمشرف -->
+            <div id="admin-login-box" class="p-6 sm:p-8 space-y-5">
+                <div class="text-center space-y-1">
+                    <p class="font-bold text-tealDark text-lg">تسجيل دخول المشرف</p>
+                    <p class="text-xs sm:text-sm text-slate-500">أدخل بريدك وكلمة المرور المعتمدة في Firebase Authentication</p>
+                </div>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                        <input type="email" id="admin-email" placeholder="admin@example.com" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-tealDark text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+                        <input type="password" id="admin-password" placeholder="••••••••" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-stone-300 bg-white focus:outline-none focus:border-tealDark text-sm">
+                    </div>
+                    <p id="admin-login-error" class="hidden text-xs font-bold text-rose-600 bg-roseSoft p-3 rounded-xl border border-rose-200"></p>
+                    <button onclick="handleAdminLogin()" id="admin-login-btn" class="w-full bg-tealDark hover:bg-[#163538] text-white font-bold py-3.5 rounded-xl transition-colors cursor-pointer">
+                        دخول إلى لوحة الإدارة
+                    </button>
+                </div>
+            </div>
+
+            <!-- محتوى لوحة التحكم بعد تسجيل الدخول -->
+            <div id="admin-panel-box" class="hidden p-6 sm:p-8 space-y-6 max-h-[80vh] overflow-y-auto">
+                <div class="flex items-center justify-between bg-emeraldSoft border border-emerald-200 px-4 py-3 rounded-2xl">
+                    <div class="text-xs sm:text-sm">
+                        <span class="font-bold text-emerald-900">متصل كمشرف:</span>
+                        <span id="admin-user-email" class="text-emerald-800 font-mono"></span>
+                    </div>
+                    <button onclick="handleAdminLogout()" class="text-xs font-bold text-rose-700 hover:underline cursor-pointer">تسجيل خروج</button>
+                </div>
+
+                <!-- نموذج إضافة مسألة اليوم -->
+                <form onsubmit="handleAddIssue(event)" class="space-y-4 bg-white p-5 rounded-2xl border border-stone-200">
+                    <h4 class="font-extrabold text-tealDark text-base border-b border-stone-100 pb-2">➕ نشر «مسألة اليوم» الجديدة</h4>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الأيقونة (إيموجي)</label>
+                            <input type="text" id="new-icon" value="📖" required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-center text-lg">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">الباب الفقهي</label>
+                            <input type="text" id="new-category" value="أحكام الصلاة" required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">عنوان المسألة</label>
+                        <input type="text" id="new-title" placeholder="مثال: حكم نسيان التشهد الأوسط" required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">وصف مختصر للبطاقة</label>
+                        <input type="text" id="new-summary" placeholder="سطر واحد يوضح موضوع المسألة..." required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">سؤال المسألة التفاعلي</label>
+                        <textarea id="new-question" rows="2" placeholder="اكتب السؤال بصيغة عملية..." required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+                    </div>
+
+                    <!-- الخيارات -->
+                    <div class="space-y-2.5 bg-stone-50 p-3.5 rounded-xl border border-stone-200/80">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-tealDark">الاختيارات (حدّد علامة الصح أمام الإجابة/الإجابات الصحيحة)</span>
+                            <button type="button" onclick="addOptionField()" class="text-xs bg-tealDark text-white px-2.5 py-1 rounded-lg cursor-pointer">+ إضافة خيار</button>
+                        </div>
+                        <div id="admin-options-list" class="space-y-2"></div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">التفصيل الفقهي والدليل (يظهر بعد الإجابة)</label>
+                        <textarea id="new-details" rows="3" placeholder="اكتب الشرح الفقهي وأقوال العلماء والمصادر..." required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الخلاصة لزر النسخ والمشاركة</label>
+                        <textarea id="new-share" rows="2" placeholder="ملخص سريع يظهر عند نسخ المسألة..." required class="w-full px-3 py-2.5 rounded-xl border border-stone-300 text-sm"></textarea>
+                    </div>
+
+                    <button type="submit" id="publish-btn" class="w-full bg-gradient-to-l from-goldAccent to-[#D8AC5E] hover:from-[#B48536] hover:to-goldAccent text-tealDark font-extrabold py-3.5 rounded-xl shadow-md transition-all cursor-pointer">
+                        🚀 نشر المسألة الآن للجميع
+                    </button>
+                </form>
+
+                <!-- قائمة المسائل المنشورة للحذف أو الإدارة -->
+                <div class="space-y-2">
+                    <h4 class="font-extrabold text-slate-800 text-sm">📚 المسائل المحفوظة في السحابة</h4>
+                    <div id="admin-issues-list" class="space-y-2"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, deleteDoc, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        /**
+         * =====================================================================
+         * إعدادات Firebase الخاصة بمشروع Baseera (baseera-703d2)
+         * =====================================================================
+         */
+        const YOUR_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyAvAX9oS09S0SyXa76ZVvY-QyX_U5Ex-tA",
+            authDomain: "baseera-703d2.firebaseapp.com",
+            projectId: "baseera-703d2",
+            storageBucket: "baseera-703d2.firebasestorage.app",
+            messagingSenderId: "553916924466",
+            appId: "1:553916924466:web:319f374869834c291eb22b",
+            measurementId: "G-Z37LHTWXVP"
+        };
+
+        const firebaseConfig = typeof __firebase_config !== 'undefined'
+            ? JSON.parse(__firebase_config)
+            : YOUR_FIREBASE_CONFIG;
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'baseerah-fiqh-app';
+
+        // بيانات افتراضية احتياطية تظهر فورًا قبل أو في حال عدم ربط مفاتيح Firebase بعد
+        const DEFAULT_ISSUES = [
+            {
+                id: "default-1",
+                createdAt: 3000,
+                icon: "📖",
+                category: "أحكام الصلاة",
+                title: "التنكيس في القراءة أثناء الصلاة",
+                shortSummary: "الفرق بين تكرار السورة، قراءة سورة قبلها، أو البدء من البقرة، وحكم ترك القراءة تمامًا.",
+                question: "لو قرأت في الركعة الأولى سورة الناس، إيه اللي ينفع تقراه في الركعة التانية؟",
+                options: [
+                    { text: "الناس تاني", isCorrect: true, feedbackTitle: "اختيار صحيح وجائز ✅ (الخيارات ١ و٢ و٣ كلها تنفع)", feedbackText: "نعم، ينفع تقرأ سورة الناس تاني وصلاتك صحيحة، وده هو الأفضل عند الحنفية لأن تكرار السورة عندهم أهون من قراءة سورة قبلها في الترتيب. والغلط الوحيد في الاختيارات هو رقم (٤)." },
+                    { text: "سورة قبلها في الترتيب (زي الفلق)", isCorrect: true, feedbackTitle: "اختيار صحيح وجائز ✅ (الخيارات ١ و٢ و٣ كلها تنفع)", feedbackText: "نعم، ينفع تقرأ سورة قبلها زي الفلق وصلاتك صحيحة، وده هو الأفضل عند المالكية لأنهم يرون قراءة سورة فوقها أولى من تكرار نفس السورة. والغلط الوحيد في الاختيارات هو رقم (٤)." },
+                    { text: "سورة البقرة من أولها", isCorrect: true, feedbackTitle: "اختيار صحيح وجائز ✅ (الخيارات ١ و٢ و٣ كلها تنفع)", feedbackText: "نعم، ينفع تبدأ من أول سورة البقرة وصلاتك صحيحة، بل ده هو الأفضل لو كنت بتختم القرآن في الركعة الأولى بسورة الناس. والغلط الوحيد في الاختيارات هو رقم (٤)." },
+                    { text: "متقراش حاجة خالص عشان تتجنب التنكيس", isCorrect: false, feedbackTitle: "خيار خاطئ ❌ — رقم (٤) هو الغلط الوحيد!", feedbackText: "ترك القراءة بعد الفاتحة تمامًا عشان تتجنب التنكيس مش حل صحيح، لأن قراءة سورة أو آيات بعد الفاتحة سنة. أما الخيارات (١ و٢ و٣) فكلها جائزة وصلاتك صحيحة بأي واحد فيهم!" }
+                ],
+                detailsHtml: `
+                    <div class="bg-white/80 p-4 rounded-xl border border-black/5 space-y-2">
+                        <p class="font-bold text-tealDark">📌 الفرق في الأفضلية بين المذاهب:</p>
+                        <ul class="space-y-1.5 list-disc list-inside leading-relaxed">
+                            <li><strong>المالكية:</strong> يقرأ سورة فوقها (مثل الفلق) ولا يكررها؛ فالتنكيس أولى عندهم من التكرار.</li>
+                            <li><strong>الحنفية:</strong> لو قرأ الناس في الأولى يعيدها في الثانية؛ لأن التكرار أهون عندهم من القراءة منكوسة.</li>
+                            <li><strong>الختمة:</strong> ولو كنت ختمت القرآن في الركعة الأولى، فالأفضل تبدأ من أول سورة البقرة.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-roseSoft/70 p-4 rounded-xl border border-rose-200/70 space-y-1.5">
+                        <p class="font-bold text-rose-900">⚠️ تنبيه متفق عليه بين العلماء:</p>
+                        <p class="leading-relaxed text-slate-800">التنكيس في <strong>الآيات جوّه السورة الواحدة</strong> أشد بكتير، وبعض العلماء قال تبطل بيه الصلاة لو تعمده. وإنك تسيب القراءة خالص عشان تتجنب التنكيس مش حل، لأن القراءة بعد الفاتحة سنة.</p>
+                    </div>
+                `,
+                shareSummary: "رقم (٤) هو الغلط الوحيد، و(١ و٢ و٣) كلهم ينفعوا وصلاتك صحيحة بأي واحد فيهم. المالكية يفضلون التنكيس على التكرار، والحنفية يفضلون التكرار، وعند الختم يُبدأ من البقرة."
+            },
+            {
+                id: "default-2",
+                createdAt: 2000,
+                icon: "🍽️",
+                category: "أحكام الصلاة",
+                title: "بقايا الأكل في الفم أثناء الصلاة",
+                shortSummary: "حكم بقايا الطعام بين الأسنان أثناء الصلاة، وحكم الصلاة بحضرة الطعام.",
+                question: "واحد أكل وشرب وبعدها قام يصلي، وفي فمه لسه فيه بقايا أكل بين سنانه أو على لسانه. إيه الصح؟",
+                options: [
+                    { text: "عادي، الأكل قبل الصلاة مش بيبطلها، وبقايا الأكل في الفم مش بتضر، بس ما يبتلعهاش", isCorrect: true, feedbackTitle: "إجابة صحيحة ✅", feedbackText: "أحسنت! الأكل والشرب قبل تكبيرة الإحرام لا يبطل الصلاة، وبقايا الطعام اليسيرة بين الأسنان لا تضر الصلاة ما لم يبتلعها المصلي عمدًا." },
+                    { text: "لازم يتمضمض ويشيل كل البقايا الأول، وإلا صلاته باطلة", isCorrect: false, feedbackTitle: "غير صحيح ❌", feedbackText: "إزالة بقايا الطعام والمضمضة قبل الصلاة مستحبة وأفضل، لكن تركها لا يبطل الصلاة ولا الوضوء." },
+                    { text: "بقايا الأكل في الفم بتبطل الصلاة حتى لو ما ابتلعهاش", isCorrect: false, feedbackTitle: "غير صحيح ❌", feedbackText: "مجرد وجود آثار طعام يسيرة بين الأسنان دون ابتلاعها لا يُبطل الصلاة باتفاق أهل العلم." }
+                ],
+                detailsHtml: `
+                    <div class="bg-white/80 p-4 rounded-xl border border-black/5 space-y-2">
+                        <p class="font-bold text-tealDark">📌 التفصيل الفقهي والدليل:</p>
+                        <ul class="space-y-1.5 list-disc list-inside leading-relaxed">
+                            <li><strong>الصلاة بحضرة الطعام:</strong> قال ﷺ: «لا صلاة بحضرة الطعام»، فتُكره الصلاة إذا كان الطعام حاضرًا ونفسه متعلقة به، أما لو لم يكن مشتهيًا له فلا كراهة.</li>
+                            <li><strong>فتوى الشيخ ابن باز واللجنة الدائمة:</strong> آثار الطعام في الفم والأسنان لا تضر الصلاة ولا الوضوء سواء تركها أو أخرجها، بشرط ألا يبتلعها، وإزالتها قبل الصلاة أفضل.</li>
+                        </ul>
+                    </div>
+                `,
+                shareSummary: "الأكل قبل الصلاة لا يبطلها، وبقايا الطعام في الفم لا تضر الصلاة ما لم يبتلعها المصلي، وإزالتها أفضل."
+            },
+            {
+                id: "default-3",
+                createdAt: 1000,
+                icon: "🧭",
+                category: "شروط الصلاة",
+                title: "اكتشاف خطأ القبلة أثناء الصلاة",
+                shortSummary: "حكم الاستدارة أثناء الصلاة عند تبين الخطأ في اتجاه القبلة.",
+                question: "لو كنت بتصلي واكتشفت وانت في نص الصلاة إن القبلة غلط، أو إنك مش متجه صح، تعمل إيه؟",
+                options: [
+                    { text: "تقطع الصلاة وتبدأ من الأول", isCorrect: false, feedbackTitle: "غير مطلوب ❌", feedbackText: "لا حاجة لقطع الصلاة إذا كنت قد اجتهدت في القبلة أولاً ثم تبين لك الصواب أثناءها." },
+                    { text: "تكملها زي ما أنت وبعدين تعيدها", isCorrect: false, feedbackTitle: "غير صحيح ❌", feedbackText: "لا يجوز الاستمرار في الصلاة لغير القبلة بعد العلم بالاتجاه الصحيح." },
+                    { text: "تعدل اتجاهك نحو القبلة وتكمل صلاتك", isCorrect: true, feedbackTitle: "إجابة صحيحة ✅", feedbackText: "صحيح! تستدير فورًا نحو القبلة الصحيحة وتبني على ما صليت، وصلاتك صحيحة كما فعل أهل قباء حين نزل تحويل القبلة." }
+                ],
+                detailsHtml: `
+                    <div class="bg-white/80 p-4 rounded-xl border border-black/5 space-y-2">
+                        <p class="font-bold text-tealDark">📌 الدليل وحكم من يوجّهك:</p>
+                        <p class="leading-relaxed">استدار أهل قباء وهم في صلاة الفجر حين أخبرهم منادٍ بتحويل القبلة ولم يقطعوا صلاتهم (متفق عليه). ولو وجّهك شخص ثقة للقبلة الصحيحة أثناء الصلاة فتستدير وتكمل، أما لو كان يعبث أو يضللك فلا تلتفت إليه.</p>
+                    </div>
+                `,
+                shareSummary: "إذا تبين خطأ القبلة أثناء الصلاة، يستدير المصلي فورًا نحو الجهة الصحيحة ويبني على صلاته ولا يقطعها."
+            }
+        ];
+
+        let ISSUES_DATA = [...DEFAULT_ISSUES];
+        let currentIssueIndex = 0;
+        let selectedCategory = "الكل";
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+
+        // تهيئة Firebase والاستماع الفوري للمسائل
+        async function initCloudSync() {
+            renderAll();
+            if (!firebaseConfig || firebaseConfig.apiKey === "YOUR_API_KEY") {
+                return;
+            }
+            try {
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else if (!auth.currentUser) {
+                    await signInAnonymously(auth);
+                }
+
+                onAuthStateChanged(auth, (user) => {
+                    currentUser = user;
+                    updateAdminUIState();
+                    if (user) {
+                        listenToIssues(user);
+                    }
+                });
+            } catch (err) {
+                console.error("Firebase init note:", err);
+            }
+        }
+
+        function listenToIssues(user) {
+            if (!db || !user) return;
+            const issuesCol = collection(db, 'artifacts', appId, 'public', 'data', 'issues');
+            onSnapshot(issuesCol, (snapshot) => {
+                const cloudIssues = [];
+                snapshot.forEach((docSnap) => {
+                    cloudIssues.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                if (cloudIssues.length > 0) {
+                    // الترتيب في الذاكرة من الأحدث للأقدم
+                    cloudIssues.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                    ISSUES_DATA = cloudIssues;
+                } else {
+                    ISSUES_DATA = [...DEFAULT_ISSUES];
+                }
+                renderAll();
+            }, (error) => {
+                console.error("Firestore read error:", error);
+            });
+        }
+
+        function renderAll() {
+            renderHeroDailyCard();
+            renderCategoryFilters();
+            renderArchiveGrid();
+            renderAdminIssuesList();
+        }
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initOptionFields();
+            initCloudSync();
+        });
+
+        window.renderHeroDailyCard = function() {
+            const daily = ISSUES_DATA[0];
+            if (!daily) return;
+            const container = document.getElementById("hero-daily-card");
+            container.innerHTML = `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-2 bg-amber-300/20 text-amber-200 px-3 py-1 rounded-full text-xs font-bold">
+                            <span class="w-2 h-2 rounded-full bg-amber-300 animate-ping"></span>
+                            <span>متجدد يوميًا — الساعة ١٠ صباحًا</span>
+                        </div>
+                        <h2 class="text-xl sm:text-2xl font-extrabold text-white flex items-center gap-2 pt-1">
+                            <span>${daily.icon}</span>
+                            <span>مسألة اليوم: ${daily.title}</span>
+                        </h2>
+                        <p class="text-teal-100/90 text-sm">${daily.question}</p>
+                    </div>
+                    <button onclick="openIssue(0)" class="shrink-0 bg-gradient-to-l from-goldAccent to-[#D8AC5E] hover:from-[#B48536] hover:to-goldAccent text-tealDark font-extrabold px-6 py-4 rounded-2xl shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer text-base">
+                        <span>ابدأ مسألة اليوم</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 rotate-180" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                </div>
+            `;
+        };
+
+        window.renderCategoryFilters = function() {
+            const categories = ["الكل", ...new Set(ISSUES_DATA.map(item => item.category))];
+            const container = document.getElementById("category-filters");
+            container.innerHTML = categories.map(cat => {
+                const isActive = cat === selectedCategory;
+                const activeClasses = isActive
+                    ? "bg-tealDark text-white"
+                    : "bg-white border border-stone-200 text-slate-600 hover:border-tealMuted";
+                return `<button onclick="filterCategory('${cat}')" class="px-3 py-1.5 rounded-xl transition-colors cursor-pointer ${activeClasses}">${cat}</button>`;
+            }).join("");
+        };
+
+        window.filterCategory = function(cat) {
+            selectedCategory = cat;
+            renderCategoryFilters();
+            renderArchiveGrid();
+        };
+
+        window.renderArchiveGrid = function() {
+            const container = document.getElementById("archive-grid");
+            container.innerHTML = ISSUES_DATA.map((item, idx) => {
+                if (selectedCategory !== "الكل" && item.category !== selectedCategory) return "";
+                const isToday = idx === 0;
+                return `
+                    <div onclick="openIssue(${idx})" class="bg-white rounded-3xl p-6 ${isToday ? 'border-2 border-goldAccent/60' : 'border border-stone-200'} shadow-sm hover:shadow-md transition-all cursor-pointer group flex flex-col justify-between">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="${isToday ? 'bg-amberSoft text-[#9A6B21] font-extrabold' : 'bg-stone-100 text-slate-600 font-bold'} text-xs px-3 py-1 rounded-full">
+                                    ${item.icon} ${isToday ? 'مسألة اليوم' : 'مسألة سابقة'}
+                                </span>
+                                <span class="text-xs text-slate-400">${item.category}</span>
+                            </div>
+                            <h4 class="text-lg font-extrabold text-slate-800 group-hover:text-tealDark transition-colors">${item.title}</h4>
+                            <p class="text-sm text-slate-600 leading-relaxed">${item.shortSummary}</p>
+                        </div>
+                        <div class="mt-5 pt-4 border-t border-stone-100 flex items-center justify-between ${isToday ? 'text-tealDark' : 'text-tealMuted'} font-bold text-sm">
+                            <span>تفاعل مع المسألة</span>
+                            <span class="group-hover:-translate-x-1 transition-transform">←</span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        };
+
+        window.openIssue = function(index) {
+            currentIssueIndex = index;
+            const issue = ISSUES_DATA[index];
+            if (!issue) return;
+            const arabicNums = ["١", "٢", "٣", "٤", "٥", "٦"];
+
+            document.getElementById("issue-badge").innerHTML = `<span>${issue.icon}</span><span>${index === 0 ? 'مسألة اليوم' : issue.category}</span>`;
+            document.getElementById("issue-title").textContent = issue.title;
+            document.getElementById("issue-subtitle").textContent = issue.shortSummary;
+            document.getElementById("issue-question").textContent = issue.question;
+
+            const feedbackBox = document.getElementById("issue-feedback");
+            feedbackBox.classList.add("hidden");
+
+            const optionsContainer = document.getElementById("issue-options");
+            optionsContainer.innerHTML = issue.options.map((opt, optIdx) => `
+                <button onclick="selectOption(${optIdx})" id="opt-btn-${optIdx}" class="option-card w-full text-right p-4 sm:p-5 rounded-2xl border-2 border-stone-200 bg-stone-50/50 hover:border-tealMuted hover:bg-white flex items-center justify-between group cursor-pointer">
+                    <div class="flex items-center gap-4">
+                        <span id="opt-badge-${optIdx}" class="w-9 h-9 shrink-0 rounded-xl bg-white border border-stone-200 text-slate-700 font-bold flex items-center justify-center group-hover:bg-tealDark group-hover:text-white transition-colors">${arabicNums[optIdx] || (optIdx + 1)}</span>
+                        <span class="font-bold text-base sm:text-lg text-slate-700 group-hover:text-slate-900">${opt.text}</span>
+                    </div>
+                    <span id="opt-icon-${optIdx}" class="text-xl opacity-0 transition-opacity shrink-0 mr-2"></span>
+                </button>
+            `).join("");
+
+            showView("issue");
+        };
+
+        window.selectOption = function(chosenIdx) {
+            const issue = ISSUES_DATA[currentIssueIndex];
+            const chosen = issue.options[chosenIdx];
+
+            issue.options.forEach((opt, idx) => {
+                const btn = document.getElementById(`opt-btn-${idx}`);
+                const badge = document.getElementById(`opt-badge-${idx}`);
+                const icon = document.getElementById(`opt-icon-${idx}`);
+
+                btn.className = "option-card w-full text-right p-4 sm:p-5 rounded-2xl border-2 flex items-center justify-between cursor-pointer";
+                icon.classList.remove("opacity-0");
+
+                if (opt.isCorrect) {
+                    btn.classList.add(idx === chosenIdx ? "border-emerald-600" : "border-emerald-400/60", idx === chosenIdx ? "bg-emeraldSoft" : "bg-emeraldSoft/50");
+                    badge.className = "w-9 h-9 shrink-0 rounded-xl bg-emerald-600 text-white font-bold flex items-center justify-center";
+                    icon.textContent = "✅";
+                } else {
+                    btn.classList.add(idx === chosenIdx ? "border-rose-500" : "border-rose-300/60", idx === chosenIdx ? "bg-roseSoft" : "bg-roseSoft/40");
+                    badge.className = "w-9 h-9 shrink-0 rounded-xl bg-rose-500 text-white font-bold flex items-center justify-center";
+                    icon.textContent = "❌";
+                }
+            });
+
+            const feedbackBox = document.getElementById("issue-feedback");
+            feedbackBox.className = `rounded-2xl p-5 sm:p-6 border fade-slide-in ${chosen.isCorrect ? 'bg-emeraldSoft border-emerald-200' : 'bg-amberSoft border-amber-200'}`;
+            feedbackBox.innerHTML = `
+                <div class="flex items-start gap-3.5">
+                    <div class="text-2xl mt-0.5">${chosen.isCorrect ? '🌿' : '💡'}</div>
+                    <div class="space-y-3 flex-1">
+                        <h3 class="font-extrabold text-lg ${chosen.isCorrect ? 'text-emerald-900' : 'text-amber-900'}">${chosen.feedbackTitle}</h3>
+                        <p class="text-slate-700 leading-relaxed text-base">${chosen.feedbackText}</p>
+                        <div class="mt-4 pt-4 border-t border-black/10 text-sm sm:text-base text-slate-700 space-y-3">
+                            ${issue.detailsHtml}
+                        </div>
+                    </div>
+                </div>
+            `;
+        };
+
+        window.showView = function(viewName) {
+            const homeView = document.getElementById("home-view");
+            const issueView = document.getElementById("issue-view");
+            const navHome = document.getElementById("nav-home");
+            const navDaily = document.getElementById("nav-daily");
+
+            if (viewName === "issue") {
+                homeView.classList.add("hidden");
+                issueView.classList.remove("hidden");
+                navDaily.className = "px-3 py-1.5 rounded-xl bg-white/15 text-amber-200 transition-colors cursor-pointer flex items-center gap-1.5";
+                navHome.className = "px-3 py-1.5 rounded-xl hover:bg-white/10 text-teal-100 transition-colors cursor-pointer";
+            } else {
+                issueView.classList.add("hidden");
+                homeView.classList.remove("hidden");
+                navHome.className = "px-3 py-1.5 rounded-xl bg-white/15 text-amber-200 transition-colors cursor-pointer";
+                navDaily.className = "px-3 py-1.5 rounded-xl hover:bg-white/10 text-teal-100 transition-colors cursor-pointer flex items-center gap-1.5";
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+
+        window.replayLogoAnimation = function() {
+            const wrapper = document.getElementById("baseerah-logo-wrapper");
+            const svg = document.getElementById("baseerah-svg");
+            if (!wrapper || !svg) return;
+            wrapper.replaceChild(svg.cloneNode(true), svg);
+        };
+
+        window.copyCurrentSummary = function() {
+            const issue = ISSUES_DATA[currentIssueIndex];
+            const arabicNums = ["١", "٢", "٣", "٤", "٥", "٦"];
+            const optionsText = issue.options.map((o, i) => `${arabicNums[i]}. ${o.text}`).join("\n");
+            const fullText = `منصة بَصِيرَة | ${issue.title} ${issue.icon}\n\n${issue.question}\n${optionsText}\n\n✅ الخلاصة:\n${issue.shareSummary}`;
+
+            const textArea = document.createElement("textarea");
+            textArea.value = fullText;
+            textArea.style.position = "fixed";
+            textArea.style.left = "-9999px";
+            document.body.appendChild(textArea);
+            textArea.select();
+            try {
+                document.execCommand("copy");
+                showToast("تم نسخ ملخص المسألة بنجاح!");
+            } catch (err) {
+                showToast("تعذر النسخ، يرجى المحاولة يدويًا.");
+            }
+            document.body.removeChild(textArea);
+        };
+
+        window.showToast = function(message) {
+            const toast = document.getElementById("toast");
+            document.getElementById("toast-msg").textContent = message;
+            toast.classList.remove("opacity-0", "translate-y-2");
+            toast.classList.add("opacity-100", "translate-y-0");
+            setTimeout(() => {
+                toast.classList.remove("opacity-100", "translate-y-0");
+                toast.classList.add("opacity-0", "translate-y-2");
+            }, 3000);
+        };
+
+        // ==========================================
+        // دوال لوحة إدارة المشرف (Admin Panel)
+        // ==========================================
+        window.openAdminModal = function() {
+            const modal = document.getElementById("admin-modal");
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+            updateAdminUIState();
+        };
+
+        window.closeAdminModal = function() {
+            const modal = document.getElementById("admin-modal");
+            modal.classList.add("hidden");
+            modal.classList.remove("flex");
+        };
+
+        function updateAdminUIState() {
+            const loginBox = document.getElementById("admin-login-box");
+            const panelBox = document.getElementById("admin-panel-box");
+            const isAdminSignedIn = currentUser && !currentUser.isAnonymous;
+
+            if (isAdminSignedIn) {
+                loginBox.classList.add("hidden");
+                panelBox.classList.remove("hidden");
+                document.getElementById("admin-user-email").textContent = currentUser.email || "المشرف";
+                renderAdminIssuesList();
+            } else {
+                loginBox.classList.remove("hidden");
+                panelBox.classList.add("hidden");
+            }
+        }
+
+        window.handleAdminLogin = async function() {
+            const email = document.getElementById("admin-email").value.trim();
+            const password = document.getElementById("admin-password").value;
+            const errBox = document.getElementById("admin-login-error");
+            const btn = document.getElementById("admin-login-btn");
+
+            errBox.classList.add("hidden");
+
+            if (!auth) {
+                errBox.textContent = "يرجى إضافة مفاتيح Firebase الخاصة بمشروعك في الكود أولاً.";
+                errBox.classList.remove("hidden");
+                return;
+            }
+
+            try {
+                btn.textContent = "جاري التحقق...";
+                btn.disabled = true;
+                await signInWithEmailAndPassword(auth, email, password);
+                showToast("أهلاً بك في لوحة الإدارة!");
+            } catch (err) {
+                errBox.textContent = "بيانات الدخول غير صحيحة أو لم يتم تفعيل Email/Password في Firebase.";
+                errBox.classList.remove("hidden");
+            } finally {
+                btn.textContent = "دخول إلى لوحة الإدارة";
+                btn.disabled = false;
+            }
+        };
+
+        window.handleAdminLogout = async function() {
+            if (!auth) return;
+            await signOut(auth);
+            await signInAnonymously(auth);
+            showToast("تم تسجيل الخروج.");
+        };
+
+        function initOptionFields() {
+            const list = document.getElementById("admin-options-list");
+            list.innerHTML = "";
+            addOptionField(true);
+            addOptionField(false);
+            addOptionField(false);
+        }
+
+        window.addOptionField = function(defaultChecked = false) {
+            const list = document.getElementById("admin-options-list");
+            const row = document.createElement("div");
+            row.className = "flex items-center gap-2 admin-opt-row";
+            row.innerHTML = `
+                <input type="checkbox" ${defaultChecked ? 'checked' : ''} title="هل هذا الخيار صحيح؟" class="opt-correct w-5 h-5 accent-emerald-600 cursor-pointer shrink-0">
+                <input type="text" placeholder="نص الاختيار..." required class="opt-text flex-1 px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm">
+                <button type="button" onclick="this.parentElement.remove()" class="text-rose-500 hover:bg-roseSoft px-2 py-1 rounded-lg text-xs font-bold cursor-pointer">✕</button>
+            `;
+            list.appendChild(row);
+        };
+
+        window.handleAddIssue = async function(e) {
+            e.preventDefault();
+            if (!db || !currentUser || currentUser.isAnonymous) {
+                showToast("يرجى تسجيل الدخول كمشرف أولاً.");
+                return;
+            }
+
+            const rows = document.querySelectorAll(".admin-opt-row");
+            const options = [];
+            rows.forEach((row) => {
+                const text = row.querySelector(".opt-text").value.trim();
+                const isCorrect = row.querySelector(".opt-correct").checked;
+                if (text) {
+                    options.push({
+                        text,
+                        isCorrect,
+                        feedbackTitle: isCorrect ? "إجابة صحيحة ✅" : "اختيار غير صحيح ❌",
+                        feedbackText: isCorrect
+                            ? "أحسنت! هذا هو الحكم الصحيح في هذه المسألة، راجع التفصيل بالأسفل."
+                            : "هذا الخيار غير صحيح، راجع التفصيل الفقهي بالأسفل لمعرفة الحكم الصحيح."
+                    });
+                }
+            });
+
+            if (options.length < 2) {
+                showToast("يرجى كتابة خيارين على الأقل.");
+                return;
+            }
+
+            const rawDetails = document.getElementById("new-details").value.trim();
+            const formattedDetails = `<div class="bg-white/80 p-4 rounded-xl border border-black/5 leading-relaxed whitespace-pre-line">${rawDetails}</div>`;
+
+            const newIssue = {
+                createdAt: Date.now(),
+                icon: document.getElementById("new-icon").value.trim() || "📖",
+                category: document.getElementById("new-category").value.trim() || "أحكام الصلاة",
+                title: document.getElementById("new-title").value.trim(),
+                shortSummary: document.getElementById("new-summary").value.trim(),
+                question: document.getElementById("new-question").value.trim(),
+                options,
+                detailsHtml: formattedDetails,
+                shareSummary: document.getElementById("new-share").value.trim()
+            };
+
+            const btn = document.getElementById("publish-btn");
+            try {
+                btn.textContent = "جاري النشر...";
+                btn.disabled = true;
+                const issuesCol = collection(db, 'artifacts', appId, 'public', 'data', 'issues');
+                await addDoc(issuesCol, newIssue);
+                e.target.reset();
+                initOptionFields();
+                showToast("تم نشر «مسألة اليوم» بنجاح للجميع! 🎉");
+            } catch (err) {
+                console.error(err);
+                showToast("حدث خطأ أثناء النشر، تأكد من صلاحيات Firestore.");
+            } finally {
+                btn.textContent = "🚀 نشر المسألة الآن للجميع";
+                btn.disabled = false;
+            }
+        };
+
+        function renderAdminIssuesList() {
+            const container = document.getElementById("admin-issues-list");
+            if (!container) return;
+            container.innerHTML = ISSUES_DATA.map((item, idx) => `
+                <div class="flex items-center justify-between bg-white px-4 py-3 rounded-xl border border-stone-200 text-xs sm:text-sm">
+                    <div class="flex items-center gap-2 truncate">
+                        <span>${item.icon}</span>
+                        <span class="font-bold text-slate-800 truncate">${item.title}</span>
+                        ${idx === 0 ? '<span class="bg-amberSoft text-[#9A6B21] text-[10px] font-bold px-2 py-0.5 rounded-full">مسألة اليوم</span>' : ''}
+                    </div>
+                    ${item.id && !item.id.startsWith('default-') ? `
+                        <button onclick="deleteCloudIssue('${item.id}')" class="text-rose-600 hover:bg-roseSoft px-2.5 py-1 rounded-lg font-bold cursor-pointer shrink-0">حذف</button>
+                    ` : '<span class="text-slate-400 text-[11px]">نموذج افتراضي</span>'}
+                </div>
+            `).join("");
+        }
+
+        window.deleteCloudIssue = async function(docId) {
+            if (!db || !currentUser || currentUser.isAnonymous) return;
+            try {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'issues', docId));
+                showToast("تم حذف المسألة.");
+            } catch (err) {
+                showToast("تعذر حذف المسألة.");
+            }
+        };
+    </script>
+</body>
+</html>
